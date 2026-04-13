@@ -1,10 +1,108 @@
+# Git Workflow — Scenario Diagrams
+
+## Scenario 1: Normal Feature Development
+
+```mermaid
+graph LR
+    A["main"] -->|"1. Branch from main"| B["feature/ticket-center"]
+    B -->|"2. Develop & commit"| B
+    A -->|"3. main updated? Merge into feature"| B
+    B -->|"4. Feature ready? Merge into qa"| C["qa"]
+    C -->|"5. Auto-deploys to QA env"| D["QA tests"]
+    D -->|"6. QA passed"| E["Wait for release day"]
+
+    style A fill:#1A1A2E,color:#fff
+    style C fill:#F0AD4E,color:#000
+    style E fill:#2E7D32,color:#fff
+```
+
+---
+
+## Scenario 2: QA Finds a Bug on Your Feature
+
+```mermaid
 graph LR
     A["QA finds bug"] -->|"1. Fix on feature branch"| B["feature/ticket-center"]
     B -->|"2. Merge updated branch into qa"| C["qa"]
     C -->|"3. Auto-deploys to QA env"| D["QA re-tests"]
     D -->|"Passed"| E["Ready for release"]
     D -->|"Failed again"| A
- 
+
     style A fill:#C62828,color:#fff
     style E fill:#2E7D32,color:#fff
     style C fill:#F0AD4E,color:#000
+```
+
+---
+
+## Scenario 3: Bug on Released Code (already on main)
+
+```mermaid
+graph LR
+    A["main"] -->|"1. Branch from main"| B["bugfix/claim-calc-error"]
+    B -->|"2. Fix the bug"| B
+    B -->|"3. Merge into qa"| C["qa"]
+    C -->|"4. QA tests"| D["QA passed"]
+    D -->|"5. Squash-merge into release branch"| E["vX.Y.Z"]
+
+    style A fill:#1A1A2E,color:#fff
+    style C fill:#F0AD4E,color:#000
+    style E fill:#2E7D32,color:#fff
+```
+
+---
+
+## Scenario 4: Release Day
+
+```mermaid
+graph LR
+    A["main"] -->|"1. Cut release branch"| B["v0.34.0"]
+    C["feature/ticket-center (qa-passed)"] -->|"2. Squash-merge"| B
+    D["feature/billing (qa-passed)"] -->|"2. Squash-merge"| B
+    E["bugfix/calc-error (qa-passed)"] -->|"2. Squash-merge"| B
+    B -->|"3. CI + smoke test"| B
+    B -->|"4. Open PR"| F["main"]
+    F -->|"5. Tag v0.34.0"| G["Deploy"]
+    F -->|"6. Reset"| H["qa"]
+
+    style A fill:#1A1A2E,color:#fff
+    style F fill:#1A1A2E,color:#fff
+    style B fill:#2E7D32,color:#fff
+    style H fill:#F0AD4E,color:#000
+```
+
+---
+
+## Scenario 5: Feature with Dependencies
+
+```mermaid
+graph LR
+    A["main"] -->|"1. Branch from main"| B["feature/payments"]
+    A -->|"1. Branch from main"| C["feature/invoicing (depends on payments)"]
+    B -->|"2. Merge payments into invoicing"| C
+    B -->|"3. Both merge into qa"| D["qa"]
+    C -->|"3. Both merge into qa"| D
+    D -->|"4. QA tests both"| E["Both QA-passed"]
+    B -->|"5. Squash-merge"| F["vX.Y.Z"]
+    C -->|"5. Squash-merge"| F
+
+    style A fill:#1A1A2E,color:#fff
+    style D fill:#F0AD4E,color:#000
+    style F fill:#2E7D32,color:#fff
+```
+
+---
+
+## Scenario 6: Rollback a Bad Release
+
+```mermaid
+graph LR
+    A["Bad release detected"] -->|"1. Branch from main"| B["revert/v0.34.0"]
+    B -->|"2. git revert -m 1"| B
+    B -->|"3. Open PR into main"| C["main"]
+    C -->|"4. Tag v0.34.1"| D["Deploy rollback"]
+
+    style A fill:#C62828,color:#fff
+    style C fill:#1A1A2E,color:#fff
+    style D fill:#2E75B6,color:#fff
+```
