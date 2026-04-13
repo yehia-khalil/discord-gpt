@@ -1,0 +1,10 @@
+graph LR
+    A["QA finds bug"] -->|"1. Fix on feature branch"| B["feature/ticket-center"]
+    B -->|"2. Merge updated branch into qa"| C["qa"]
+    C -->|"3. Auto-deploys to QA env"| D["QA re-tests"]
+    D -->|"Passed"| E["Ready for release"]
+    D -->|"Failed again"| A
+ 
+    style A fill:#C62828,color:#fff
+    style E fill:#2E7D32,color:#fff
+    style C fill:#F0AD4E,color:#000
